@@ -68,23 +68,8 @@ backends you actually use, since that is the point of the extras.
 
 ### Upgrading from 0.6.x
 
-This is a breaking change for installs that did not name an extra. Previously
-every vendor SDK was a hard dependency, so any install could reach any backend;
-now a backend that was not installed raises on construction:
-
-```
-MissingBackendError: The openai backend is not installed.
-Install this package as reusable-llm-provider[openai] to use it.
-```
-
-`MissingBackendError` subclasses `ImportError`, and the underlying
-`ModuleNotFoundError` is chained as its cause — it names the missing *package*,
-while the message names the *extra* to install. The fix is to add the extra to
-your dependency declaration.
-
-In exchange, importing the package no longer pays for SDKs you do not use:
-`import reusable_llm_provider.providers` went from **1.09 s to 0.06 s**, and an
-`[anthropic]`-only install is 68 MB against 123 MB for `[all]`.
+Vendor backends became optional extras in 0.7.0, which is a breaking change for
+installs that did not name an extra. See the [0.7.0 release note](docs/releases/v0.7.0.md).
 
 ## Configuration
 
@@ -270,6 +255,64 @@ The factory functions use sensible default models when none is specified:
 
 Any model may be specified explicitly via the `model` parameter to either the factory or the `LLMConfig` constructor.
 
+## Versioning
+
+This package follows [semantic versioning](https://semver.org), with one
+reading made explicit: the **major** version changes only for something radical
+that amounts to a new product. A **minor** release signals a breaking change,
+before and after 1.0, and a **patch** covers everything else. Releases are git
+tags `vX.Y.Z`. Pin the tag you depend on, as in [Installation](#installation).
+
+### What counts as breaking
+
+The test is whether something you were doing stops working. Not whether
+anything is new, and not how big the change is. The contract covers the
+[public contract](#public-contract) and its entry points (`LLMConfig`,
+`create_provider`, `invoke`, `invoke_structured`, and the errors they raise),
+**and the extras**.
+
+**Not breaking** (a patch):
+
+- a new function, class, constant or error type;
+- a new method, or a new optional parameter or configuration field;
+- a new backend behind a new extra;
+- a new default model, or a raised minimum version of a vendor SDK, unless it
+  breaks something callers do (see below);
+- a bug fix, even one that changes behaviour that was never documented, or
+  makes the code do what its documentation already said.
+
+**Breaking** (a minor):
+
+- removing a function, or removing, renaming or reordering its parameters,
+  and the same for what a call returns or raises;
+- removing or renaming an extra, or removing something an extra installs. This
+  breaks installs rather than imports, so it is easy to miss;
+- requiring a credential, environment variable or configuration field that was
+  not required before;
+- a new default model, or a new minimum SDK version, whose API no longer
+  accepts something callers could pass before, such as a model that rejects
+  `temperature`;
+- dropping support for a Python version.
+
+Each extra is tested on its own in CI, and the built wheel is tested bare, so a
+change to the extras is caught before release.
+
+### How releases are made
+
+- **A release takes the highest level its contents need.** Several additions
+  that break nothing are one patch.
+- **Breaking changes are batched** into one minor release rather than one
+  each, so you are asked to adapt as rarely as possible.
+- **Deprecate before removing where possible.** A deprecation warning breaks
+  nothing, so it ships in a patch; the removal comes in a later minor.
+- **The version is changed when a release is cut, not in each pull request.**
+  It lives only in `pyproject.toml`. Contributors should leave it alone.
+- **A minor release says what to change.** Its release note, in
+  `docs/releases/vX.Y.0.md`, tells you what you must do differently, and this
+  README is updated in the same release. A patch has no release note.
+- **Published tags never move.** A release that was numbered wrongly stays as
+  it shipped, and the next one is judged right.
+
 ## Development
 
 This project uses Poetry for dependency management.
@@ -411,6 +454,8 @@ reusable-llm-provider/
         check_extras.py        # Asserts backends are installed iff their extra is
         import_boundaries.py   # Asserts each optional dependency has one owner
     deadcode-whitelist.py      # Vulture baseline; see Dead Code below
+    docs/
+        releases/              # A release note for each minor; see Versioning
     pyproject.toml
     README.md
 ```
