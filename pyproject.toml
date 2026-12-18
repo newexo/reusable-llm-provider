@@ -21,19 +21,31 @@ dependencies = ["pydantic>=2.12.0,<3.0.0"]
 # extras together then installs both, file over file, leaving a package that is
 # half 16.x and half 17.x -- which broke `import websockets` on Python 3.11.
 # Remove the cap once google-genai accepts 17.x.
+# `tenacity<9.2.0` is the same problem: google-genai caps it there and
+# langchain-core allows up to 10.0, so the lock held 9.1.4 and 9.2.1, and a
+# parallel install of both broke `import tenacity` in CI. tests/test_lock.py
+# fails if any package is locked twice. Remove the cap once google-genai
+# accepts 9.2 (3.12.0 does not).
 [project.optional-dependencies]
 anthropic = [
     "anthropic>=0.96.0,<1.0.0",
     "langchain-anthropic>=1.3.1,<2.0.0",
     "websockets<17",
+    "tenacity<9.2.0",
 ]
-openai = ["openai>=2.15.0,<3.0.0", "langchain-openai>=1.1.7,<2.0.0", "websockets<17"]
+openai = [
+    "openai>=2.15.0,<3.0.0",
+    "langchain-openai>=1.1.7,<2.0.0",
+    "websockets<17",
+    "tenacity<9.2.0",
+]
 vertex = [
     "google-genai>=1.61.0,<2.0.0",
     "langchain-google-genai>=4.3.7,<5.0.0",
     "websockets<17",
+    "tenacity<9.2.0",
 ]
-ollama = ["langchain-ollama>=1.0.1,<2.0.0", "websockets<17"]
+ollama = ["langchain-ollama>=1.0.1,<2.0.0", "websockets<17", "tenacity<9.2.0"]
 all = [
     "anthropic>=0.96.0,<1.0.0",
     "langchain-anthropic>=1.3.1,<2.0.0",
@@ -43,6 +55,7 @@ all = [
     "langchain-google-genai>=4.3.7,<5.0.0",
     "langchain-ollama>=1.0.1,<2.0.0",
     "websockets<17",
+    "tenacity<9.2.0",
 ]
 
 [tool.poetry]
