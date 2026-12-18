@@ -1976,23 +1976,6 @@ doc = ["reno", "sphinx"]
 test = ["pytest", "tornado (>=4.5)", "typeguard"]
 
 [[package]]
-name = "tenacity"
-version = "9.2.1"
-description = "Retry code until it succeeds"
-optional = true
-python-versions = ">=3.10"
-groups = ["main"]
-markers = "extra == \"anthropic\" or extra == \"all\" or extra == \"openai\" or extra == \"ollama\""
-files = [
-    {file = "tenacity-9.2.1-py3-none-any.whl", hash = "sha256:9e56f17539296baab7beabb08b92f6ee3d7be92d8be72d763360677c2ad6580e"},
-    {file = "tenacity-9.2.1.tar.gz", hash = "sha256:a606b5c808d0cded4a359d5b9932d867ff2a6a6b64d37350260fd01bbdf83839"},
-]
-
-[package.extras]
-doc = ["reno", "sphinx"]
-test = ["pytest", "tornado (>=6.0)"]
-
-[[package]]
 name = "tiktoken"
 version = "0.14.0"
 description = "tiktoken is a fast BPE tokeniser for use with OpenAI's models"
@@ -2807,13 +2790,13 @@ files = [
 cffi = ["cffi (>=1.17,<2.0) ; platform_python_implementation != \"PyPy\" and python_version < \"3.14\"", "cffi (>=2.0.0b0) ; platform_python_implementation != \"PyPy\" and python_version >= \"3.14\""]
 
 [extras]
-all = ["anthropic", "google-genai", "langchain-anthropic", "langchain-google-genai", "langchain-ollama", "langchain-openai", "openai", "websockets"]
-anthropic = ["anthropic", "langchain-anthropic", "websockets"]
-ollama = ["langchain-ollama", "websockets"]
-openai = ["langchain-openai", "openai", "websockets"]
-vertex = ["google-genai", "langchain-google-genai", "websockets"]
+all = ["anthropic", "google-genai", "langchain-anthropic", "langchain-google-genai", "langchain-ollama", "langchain-openai", "openai", "tenacity", "websockets"]
+anthropic = ["anthropic", "langchain-anthropic", "tenacity", "websockets"]
+ollama = ["langchain-ollama", "tenacity", "websockets"]
+openai = ["langchain-openai", "openai", "tenacity", "websockets"]
+vertex = ["google-genai", "langchain-google-genai", "tenacity", "websockets"]
 
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<4.0"
-content-hash = "24f4f8fcab684d42f26020704479882f9948a78082ceef91b016f77157dbf092"
+content-hash = "9aa78145f02aa0c7a0916533db6efda7b0b3d4b22c5e423bc86c0a6a350cd969"
