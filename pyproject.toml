@@ -121,8 +121,9 @@ extend_exclude = ["functional_tests"]
 # imports pytest, which is correctly a dev dependency.
 [tool.deptry.per_rule_ignores]
 DEP004 = ["pytest"]
-# websockets is declared only to constrain a transitive version; see above.
-DEP002 = ["websockets"]
+# websockets and tenacity are declared only to constrain transitive versions;
+# see above.
+DEP002 = ["websockets", "tenacity"]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
